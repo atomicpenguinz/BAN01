@@ -1,0 +1,276 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+
+\geometry{
+    left=3cm,
+    right=2cm,
+    top=3cm,
+    bottom=2cm
+}
+
+\usepackage{longtable}
+\usepackage{array}
+
+\newenvironment{entidade}[1]{
+    \small
+    \setlength{\LTleft}{-1cm}
+    \setlength{\LTright}{0cm}
+    \begin{longtable}{
+        |p{3.5cm}
+        |p{1.8cm}
+        |p{1.7cm}
+        |p{4cm}
+        |p{5cm}|
+    }
+    \hline
+    \multicolumn{5}{|c|}{\textbf{#1}} \\
+    \hline
+    \textbf{Atributo} &
+    \textbf{Tipo} &
+    \textbf{Tamanho} &
+    \textbf{Restrições} &
+    \textbf{Descrição} \\
+    \hline
+    \endfirsthead
+
+    \hline
+    \textbf{Atributo} &
+    \textbf{Tipo} &
+    \textbf{Tamanho} &
+    \textbf{Restrições} &
+    \textbf{Descrição} \\
+    \hline
+    \endhead
+}{
+    \end{longtable}
+}
+
+\begin{document}
+\begin{titlepage}
+    \begin{center}
+
+        \textbf{UNIVERSIDADE DO ESTADO DE SANTA CATARINA}\\
+        CENTRO DE CIÊNCIAS TECNOLÓGICAS -- CCT\\
+        BACHARELADO EM CIÊNCIA DA COMPUTAÇÃO
+
+        \vspace{4cm}
+
+        Heitor Linhares Caetano, João Vitor Rulff
+
+        \vspace{4cm}
+
+        \textbf{\Large MODELAGEM DE BANCO DE DADOS PARA
+            SISTEMA DE GERENCIAMENTO DE ZOOLÓGICO}
+
+        \vfill
+
+        JOINVILLE\\
+        2026
+
+    \end{center}
+\end{titlepage}
+
+\section{Sumário Executivo}
+Um zoológico quer desenvolver um sistema para a organização de suas
+informações internas. O objetivo é armazenar dados sobre os animais, suas
+espécies, dietas e recintos, bem como informações sobre os funcionários.
+Uma atenção especial deve ser dada aos veterinários, cujas consultas
+e medicamentos prescritos também devem ser armazenados. Além disso, dados
+sobre os visitantes também devem ser guardados.
+
+Existem dois tipos de recintos; Terrestres e aquáticos (aquários).
+Recintos terrestres emulam um certo bioma real,
+enquanto que para recintos aquáticos é importante armazenar seu volume,
+temperatura ambiente e o tipo da água (salgada, doce ou salobra).
+
+Animais podem ter nomes próprios, além do nome
+científico de suas espécies, bem como os múltiplos possíveis
+nomes populares. Deve-se saber também quais espécies são compatíveis,
+ou seja, quais espécies podem conviver juntas no mesmo recinto.
+Essa compatibilidade pode ter inúmeras restrições, que também devem ser
+armazenadas. Para espécies de animais aquáticos, deve-se saber também
+o tipo de água preferível e a temperatura ideal para ela.
+
+Cada espécie pode ter várias dietas, que devem ser classificadas
+quanto ao hábito alimentar (carnívora, herbívora...), frequência
+e alimentos utilizados bem como a quantidade deles.
+Os alimentos de cada dieta devem ter suas datas de validade registradas.
+
+Quanto aos funcionários, precisa-se saber seus salários e funções.
+Funcionários podem ser responsáveis por vários recintos ao mesmo tempo.
+
+Visitantes devem registrar suas datas de nascimento e, para aqueles
+com menos de 18 anos, algum responsável, que deve ser outro visitante.
+
+Deve-se saber a data e a hora de cada visita, bem como a quantidade
+de pessoas e se a visita será guiada por um funcionário. Se for guiada,
+deve-se saber qual funcionário agirá como guia.
+
+\section {Esquema Conceitual em EER}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1.0\textwidth]{./print-modelo.png}
+    % \caption{}
+    \label{fig:modelo}
+\end{figure}
+
+
+\section{Dicionário de Dados}
+\begin{entidade}{Animal}
+\texttt{id\_animal} & Numérico & -- & Chave primária & Identificador do animal \\ \hline
+\texttt{dataNascimento} & Data & -- & -- & Data de nascimento \\ \hline
+\texttt{nomeProprio} & Texto & 50 & Opcional & Nome próprio do animal \\ \hline
+\texttt{id\_especie} & Numérico & -- & Chave estrangeira de Espécie & Espécie à qual o animal pertence \\ \hline
+\texttt{dataEntradaRecinto} & Data & -- & -- & Data de entrada no recinto \\ \hline
+\texttt{id\_recinto} & Numérico & -- & Chave estrangeira de Recinto & Recinto atual do animal \\ \hline
+\end{entidade}
+
+\begin{entidade}{Recinto}
+\texttt{id\_recinto} & Numérico & -- & Chave primária & Identificador do recinto \\ \hline
+\texttt{localizacao} & Texto & 50 & -- & Localização do recinto dentro do zoológico \\ \hline
+\texttt{capacidade} & Numérico & -- & -- & Capacidade máxima do recinto \\ \hline
+\end{entidade}
+
+\begin{entidade}{Terrestre}
+\texttt{id\_recinto} & Numérico & -- & Chave primária e estrangeira de Recinto & Identificador do recinto terrestre; chave herdada de Recinto \\ \hline
+\texttt{area} & Numérico & -- & -- & Área (m$^2$) do recinto terrestre \\ \hline
+\texttt{biomaEmulado} & Texto & 30 & -- & Bioma emulado no recinto \\ \hline
+\end{entidade}
+
+\begin{entidade}{Aquário}
+\texttt{id\_recinto} & Numérico & -- & Chave primária e estrangeira de Recinto & Identificador do aquário; chave herdada de Recinto \\ \hline
+\texttt{tipoAgua} & Texto & 7 & Tipos possíveis: doce, salgada e salobra & Tipo de água do aquário \\ \hline
+\texttt{temperatura} & Numérico & -- & -- & Temperatura mantida no aquário \\ \hline
+\texttt{volume} & Numérico & -- & -- & Volume de água no aquário \\ \hline
+\end{entidade}
+
+\begin{entidade}{ResponsabilidadeRecinto}
+\texttt{id\_pessoa} & Numérico & -- & Chave primária e estrangeira de Pessoa & Pessoa responsável pelo recinto \\ \hline
+\texttt{id\_recinto} & Numérico & -- & Chave primária e estrangeira de Recinto & Recinto sob responsabilidade \\ \hline
+\end{entidade}
+
+\begin{entidade}{Pessoa}
+\texttt{id\_pessoa} & Numérico & -- & Chave primária & Identificador da pessoa \\ \hline
+\texttt{cpf} & Texto & 11 & -- & CPF da pessoa \\ \hline
+\texttt{telefone} & Texto & 20 & -- & Telefone de contato \\ \hline
+\texttt{nome} & Texto & 100 & -- & Nome completo da pessoa \\ \hline
+\end{entidade}
+
+\begin{entidade}{Funcionario}
+\texttt{id\_pessoa} & Numérico & -- & Chave primária e estrangeira de Pessoa & Identificador do funcionário; chave herdada de Pessoa \\ \hline
+\texttt{salario} & Numérico & -- & -- & Salário do funcionário \\ \hline
+\texttt{funcao} & Texto & 50 & -- & Função exercida pelo funcionário \\ \hline
+\end{entidade}
+
+\begin{entidade}{Visitante}
+\texttt{id\_pessoa} & Numérico & -- & Chave primária e estrangeira de Pessoa & Identificador do visitante; chave herdada de Pessoa \\ \hline
+\texttt{dataNascimento} & Data & -- & -- & Data de nascimento do visitante \\ \hline
+\texttt{dataCadastro} & Data & -- & -- & Data de cadastro do visitante \\ \hline
+\end{entidade}
+
+\begin{entidade}{ResponsavelPorVisitante}
+\texttt{id\_responsavel} & Numérico & -- & Chave primária e estrangeira de Visitante & Visitante responsável \\ \hline
+\texttt{id\_visitante} & Numérico & -- & Chave primária e estrangeira de Visitante & Visitante sob responsabilidade \\ \hline
+\end{entidade}
+
+\begin{entidade}{Ingresso}
+\texttt{id\_pessoa} & Numérico & -- & Chave primária e estrangeira de Pessoa & Pessoa associada ao ingresso \\ \hline
+\texttt{id\_visita} & Numérico & -- & Chave primária e estrangeira de Visita & Visita associada ao ingresso \\ \hline
+\end{entidade}
+
+\begin{entidade}{Visita}
+\texttt{id\_visita} & Numérico & -- & Chave primária & Identificador da visita \\ \hline
+\texttt{dataHora} & Data e hora & -- & -- & Data e horário da visita \\ \hline
+\texttt{visitaGuiada} & Booleano & -- & -- & Indica se a visita é guiada \\ \hline
+\texttt{qtdPessoas} & Numérico & -- & -- & Quantidade de pessoas na visita \\ \hline
+\texttt{id\_funcionarioGuia} & Numérico & -- & Chave estrangeira de Funcionario; só deve existir caso visitaGuiada seja True; o Funcionário deve ter a função Guia & Funcionário responsável por guiar a visita \\ \hline
+\end{entidade}
+
+\begin{entidade}{Veterinario}
+\texttt{id\_pessoa} & Numérico & -- & Chave primária e estrangeira de Funcionario & Identificador do veterinário; chave herdada de Funcionário \\ \hline
+\texttt{CRMV} & Texto & 10 & -- & Registro profissional no CRMV \\ \hline
+\texttt{especialidade} & Texto & 30 & -- & Especialidade do veterinário \\ \hline
+\end{entidade}
+
+\begin{entidade}{Consulta}
+\texttt{id\_consulta} & Numérico & -- & Chave primária & Identificador da consulta \\ \hline
+\texttt{id\_animal} & Numérico & -- & Chave estrangeira de Animal & Animal atendido \\ \hline
+\texttt{id\_veterinario} & Numérico & -- & Chave estrangeira de Veterinario & Veterinário responsável pela consulta \\ \hline
+\texttt{data} & Data & -- & -- & Data da consulta \\ \hline
+\texttt{diagnostico} & Texto & 100 & -- & Diagnóstico da consulta \\ \hline
+\end{entidade}
+
+\begin{entidade}{Prescrição}
+\texttt{id\_consulta} & Numérico & -- & Chave primária e estrangeira de Consulta & Consulta à qual a prescrição pertence \\ \hline
+\texttt{id\_medicamento} & Numérico & -- & Chave primária e estrangeira de Medicamento & Medicamento prescrito \\ \hline
+\texttt{dosagem} & Texto & 20 & -- & Dosagem prescrita \\ \hline
+\texttt{duracao} & Texto & 20 & -- & Duração do tratamento \\ \hline
+\texttt{frequencia} & Texto & 20 & -- & Frequência de administração \\ \hline
+\end{entidade}
+
+\begin{entidade}{Medicamento}
+\texttt{id\_medicamento} & Numérico & -- & Chave primária & Identificador do medicamento \\ \hline
+\texttt{nome} & Texto & 50 & -- & Nome do medicamento \\ \hline
+\texttt{fabricante} & Texto & 50 & -- & Fabricante do medicamento \\ \hline
+\texttt{dataValidade} & Data & -- & -- & Data de validade do medicamento \\ \hline
+\end{entidade}
+
+\begin{entidade}{Especie}
+\texttt{id\_especie} & Numérico & -- & Chave primária & Identificador da espécie \\ \hline
+\texttt{nomeCientifico} & Texto & 50 & -- & Nome científico da espécie \\ \hline
+\texttt{expectativaVida} & Numérico & -- & -- & Expectativa de vida da espécie \\ \hline
+\texttt{habitatNatural} & Texto & 30 & -- & Habitat natural da espécie \\ \hline
+\end{entidade}
+
+\begin{entidade}{NomePopular}
+\texttt{id\_especie} & Numérico & -- & Chave estrangeira de Especie & Espécie associada ao nome popular \\ \hline
+\texttt{id\_nomePopular} & Numérico & -- & Chave primária & Identificador do nome popular \\ \hline
+\texttt{nomePopular} & Texto & 30 & -- & Nome popular da espécie \\ \hline
+\end{entidade}
+
+\begin{entidade}{EspeciesCompativeis}
+\texttt{id\_especie1} & Numérico & -- & Chave primária e estrangeira de Especie & Primeira espécie do par compatível \\ \hline
+\texttt{id\_especie2} & Numérico & -- & Chave primária e estrangeira de Especie & Segunda espécie do par compatível \\ \hline
+\end{entidade}
+
+\begin{entidade}{Restricoes}
+\texttt{id\_especie1} & Numérico & -- & Chave estrangeira de espécie & Primeira espécie relacionada à restrição \\ \hline
+\texttt{id\_especie2} & Numérico & -- & Chave estrangeira de espécie & Segunda espécie relacionada à restrição \\ \hline
+\texttt{id\_restricao} & Numérico & -- & Chave primária & Identificador da restrição \\ \hline
+\texttt{restricao} & Texto & 50 & -- & Descrição da restrição entre as espécies \\ \hline
+\end{entidade}
+
+\begin{entidade}{Aquatica}
+\texttt{id\_especie} & Numérico & -- & Chave primária e estrangeira de Especie & Identificador da espécie aquática; chave herdada de Espécie \\ \hline
+\texttt{tipoAgua} & Texto & 7 & Tipos possíveis: doce, salgada e salobra & Tipo de água adequado à espécie \\ \hline
+\texttt{temperaturaMinima} & Numérico & -- & -- & Temperatura mínima adequada à espécie \\ \hline
+\texttt{temperaturaMaxima} & Numérico & -- & -- & Temperatura máxima adequada à espécie \\ \hline
+\end{entidade}
+
+\begin{entidade}{Dieta}
+\texttt{id\_dieta} & Numérico & -- & Chave primária & Identificador da dieta \\ \hline
+\texttt{classificacao} & Texto & 13 & Quatro tipos: carnívora, herbívora, onívora e especializada & Classificação da dieta \\ \hline
+\texttt{frequencia} & Texto & 20 & -- & Frequência da dieta \\ \hline
+\texttt{id\_especie} & Numérico & -- & Chave estrangeira de Especie & Espécie à qual a dieta se aplica \\ \hline
+\end{entidade}
+
+\begin{entidade}{ComposicaoDieta}
+\texttt{id\_dieta} & Numérico & -- & Chave primária e estrangeira de Dieta & Dieta que contém o alimento \\ \hline
+\texttt{id\_alimento} & Numérico & -- & Chave primária e estrangeira de Alimento & Alimento incluído na dieta \\ \hline
+\texttt{quantidade} & Numérico & -- & -- & Quantidade do alimento na composição da dieta \\ \hline
+\end{entidade}
+
+\begin{entidade}{Alimento}
+\texttt{id\_alimento} & Numérico & -- & Chave primária & Identificador do alimento \\ \hline
+\texttt{nome} & Texto & 20 & -- & Nome do alimento \\ \hline
+\texttt{tipo} & Texto & 20 & -- & Tipo ou categoria do alimento \\ \hline
+\texttt{validade} & Data & -- & -- & Data de validade do alimento \\ \hline
+\end{entidade}
+\end{document}
