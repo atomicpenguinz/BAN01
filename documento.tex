@@ -16,6 +16,13 @@
 
 \usepackage{longtable}
 \usepackage{array}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
 
 \newenvironment{entidade}[1]{
     \small
@@ -34,7 +41,7 @@
     \textbf{Atributo} &
     \textbf{Tipo} &
     \textbf{Tamanho} &
-    \textbf{Restrições} &
+    \textbf{RI} &
     \textbf{Descrição} \\
     \hline
     \endfirsthead
@@ -43,7 +50,7 @@
     \textbf{Atributo} &
     \textbf{Tipo} &
     \textbf{Tamanho} &
-    \textbf{Restrições} &
+    \textbf{RI} &
     \textbf{Descrição} \\
     \hline
     \endhead
@@ -85,22 +92,23 @@ e medicamentos prescritos também devem ser armazenados. Além disso, dados
 sobre os visitantes também devem ser guardados.
 
 Existem dois tipos de recintos; Terrestres e aquáticos (aquários).
-Recintos terrestres emulam um certo bioma real,
-enquanto que para recintos aquáticos é importante armazenar seu volume,
-temperatura ambiente e o tipo da água (salgada, doce ou salobra).
+Cada tipo deve possuir informações relevantes para a acomodação dos
+animais.
 
 Animais podem ter nomes próprios, além do nome
 científico de suas espécies, bem como os múltiplos possíveis
 nomes populares. Deve-se saber também quais espécies são compatíveis,
 ou seja, quais espécies podem conviver juntas no mesmo recinto.
 Essa compatibilidade pode ter inúmeras restrições, que também devem ser
-armazenadas. Para espécies de animais aquáticos, deve-se saber também
-o tipo de água preferível e a temperatura ideal para ela.
+armazenadas.
+Para espécies de animais aquáticas, devem ser registradas informações específicas
+sobre suas necessidades, como tipo de água e a temperatura indicada para ela.
 
 Cada espécie pode ter várias dietas, que devem ser classificadas
-quanto ao hábito alimentar (carnívora, herbívora...), frequência
+quanto ao hábito alimentar (carnívora, herbívora\ldots), frequência
 e alimentos utilizados bem como a quantidade deles.
-Os alimentos de cada dieta devem ter suas datas de validade registradas.
+É importante também poder identificar a data de validade de cada alimento
+registrado.
 
 Quanto aos funcionários, precisa-se saber seus salários e funções.
 Funcionários podem ser responsáveis por vários recintos ao mesmo tempo.
@@ -262,7 +270,7 @@ deve-se saber qual funcionário agirá como guia.
 \end{entidade}
 
 \begin{entidade}{ComposicaoDieta}
-\texttt{id\_dieta} & Numérico & -- & Chave primária e estrangeira de Dieta & Dieta que contém o alimento \\ \hline
+    \texttt{id\_dieta} & Numérico & -- & Chave:w primária e estrangeira de Dieta & Dieta que contém o alimento \\ \hline
 \texttt{id\_alimento} & Numérico & -- & Chave primária e estrangeira de Alimento & Alimento incluído na dieta \\ \hline
 \texttt{quantidade} & Numérico & -- & -- & Quantidade do alimento na composição da dieta \\ \hline
 \end{entidade}
@@ -273,4 +281,51 @@ deve-se saber qual funcionário agirá como guia.
 \texttt{tipo} & Texto & 20 & -- & Tipo ou categoria do alimento \\ \hline
 \texttt{validade} & Data & -- & -- & Data de validade do alimento \\ \hline
 \end{entidade}
+
+\subsection{Dicionário Efetivamente Usado}
+Para a implementação, apenas 5 tabelas foram usadas.
+Como aqui a tabela Pessoa não existe, seus atributos foram parar diretamente
+em Funcionario, que era seu herdeiro.
+
+\begin{entidade}{Animal}
+\texttt{id\_animal} & Numérico & -- & Chave primária & Identificador do animal \\ \hline
+\texttt{dataNascimento} & Data & -- & -- & Data de nascimento \\ \hline
+\texttt{nomeProprio} & Texto & 50 & Opcional & Nome próprio do animal \\ \hline
+\texttt{id\_especie} & Numérico & -- & Chave estrangeira de Espécie & Espécie à qual o animal pertence \\ \hline
+\texttt{dataEntradaRecinto} & Data & -- & -- & Data de entrada no recinto \\ \hline
+\texttt{id\_recinto} & Numérico & -- & Chave estrangeira de Recinto & Recinto atual do animal \\ \hline
+\end{entidade}
+
+\begin{entidade}{Recinto}
+\texttt{id\_recinto} & Numérico & -- & Chave primária & Identificador do recinto \\ \hline
+\texttt{localizacao} & Texto & 50 & -- & Localização do recinto dentro do zoológico \\ \hline
+\texttt{capacidade} & Numérico & -- & -- & Capacidade máxima do recinto \\ \hline
+\end{entidade}
+
+\begin{entidade}{ResponsabilidadeRecinto}
+\texttt{id\_pessoa} & Numérico & -- & Chave primária e estrangeira de Pessoa & Pessoa responsável pelo recinto \\ \hline
+\texttt{id\_recinto} & Numérico & -- & Chave primária e estrangeira de Recinto & Recinto sob responsabilidade \\ \hline
+\end{entidade}
+
+\begin{entidade}{Funcionário}
+\texttt{id\_pessoa} & Numérico & -- & Chave primária & Identificador do funcionário\\ \hline
+\texttt{cpf} & Texto & 11 & -- & CPF do funcionário \\ \hline
+\texttt{telefone} & Texto & 20 & -- & Telefone de contato \\ \hline
+\texttt{nome} & Texto & 100 & -- & Nome completo do funcionário \\ \hline
+\texttt{salario} & Numérico & -- & -- & Salário do funcionário \\ \hline
+\texttt{funcao} & Texto & 50 & -- & Função exercida pelo funcionário \\ \hline
+\end{entidade}
+
+\begin{entidade}{Especie}
+\texttt{id\_especie} & Numérico & -- & Chave primária & Identificador da espécie \\ \hline
+\texttt{nomeCientifico} & Texto & 50 & -- & Nome científico da espécie \\ \hline
+\texttt{expectativaVida} & Numérico & -- & -- & Expectativa de vida da espécie \\ \hline
+\texttt{habitatNatural} & Texto & 30 & -- & Habitat natural da espécie \\ \hline
+\end{entidade}
+
+\section{Links}
+\begin{itemize}
+\item Repositório do projeto no GitHub: \url{https://github.com/atomicpenguinz/BAN01} 
+\item Vídeo demonstração da aplicação: \url{https://youtu.be/M3muXUiNTlE}
+\end{itemize}
 \end{document}
